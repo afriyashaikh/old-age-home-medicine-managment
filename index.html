@@ -1,242 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Golden Years | Medicine Management</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="script.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Years | Admin Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #17132e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 900px;
+    max-width: 100%;
+    min-height: 520px;
+    display: flex;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.left {
+    width: 55%;
+    padding: 45px;
+    color: white;
+    background: linear-gradient(135deg, #7650c9, #39236f);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.heart {
+    font-size: 55px;
+}
+
+.left h1 {
+    font-size: 34px;
+}
+
+.left p {
+    line-height: 1.7;
+}
+
+.right {
+    width: 45%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #292044;
+}
+
+.logo {
+    text-align: center;
+    color: #6843b5;
+    font-size: 40px;
+}
+
+.right h2, .subtitle {
+    text-align: center;
+}
+
+.subtitle {
+    color: #777;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    background: #6843b5;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.footer {
+    text-align: center;
+    color: #888;
+    font-size: 12px;
+    margin-top: 30px;
+}
+
+@media(max-width:650px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .left, .right {
+        width: 100%;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<div class="app">
+<div class="container">
 
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">♡</div>
-            <h2>Golden Years</h2>
-            <p>Care Today. Health Tomorrow.</p>
+    <div class="left">
+        <div class="heart">♡</div>
+        <h1>Golden Years</h1>
+        <h3>Care Today, Health Tomorrow.</h3>
+
+        <p>
+        Old Age Home Medicine Management System.
+        A reliable platform for resident care, medicine
+        management and health monitoring.
+        </p>
+
+        <p>✓ Resident Care</p>
+        <p>✓ Medicine Safety</p>
+        <p>✓ Secure Access</p>
+    </div>
+
+    <div class="right">
+        <div class="logo">♡</div>
+
+        <h2>Welcome to Golden Years</h2>
+        <p class="subtitle">Admin Management Portal</p>
+
+        <h3>🔒 Admin Sign In</h3>
+        <p>Please enter your administrator details.</p>
+
+        <form onsubmit="event.preventDefault(); alert('Login authentication will be connected later.');">
+            <label>Email Address</label>
+            <input type="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" placeholder="Enter your password" required>
+
+            <button type="submit">Admin Login</button>
+        </form>
+
+        <div class="footer">
+            Secure Administrator Access © 2026 Golden Years
         </div>
+    </div>
 
-        <nav>
-            <a href="#dashboard" class="nav-link active">⌂ Dashboard</a>
-            <a href="#residents" class="nav-link">♙ Residents</a>
-            <a href="#medicines" class="nav-link">✚ Medicines</a>
-            <a href="#schedule" class="nav-link">▦ Schedule</a>
-            <a href="#tracking" class="nav-link">✓ Dose Tracking</a>
-            <a href="#stock" class="nav-link">▣ Stock Management</a>
-            <a href="#alerts" class="nav-link">♧ Alerts</a>
-            <a href="#reports" class="nav-link">▥ Reports</a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <p>♡ Healthy Seniors</p>
-            <p>Happy Home</p>
-        </div>
-    </aside>
-
-    <main class="main-content">
-
-        <header class="topbar">
-            <input type="search" id="globalSearch"
-                placeholder="Search residents, medicines...">
-            <div class="admin">🔔 &nbsp; Admin ⌄</div>
-        </header>
-
-        <section id="dashboard" class="page-section">
-            <div class="welcome">
-                <div>
-                    <h1>Welcome, Admin! 👋</h1>
-                    <p>Let's keep our beloved residents healthy and happy.</p>
-                </div>
-                <span class="welcome-heart">♡</span>
-            </div>
-
-            <div class="stats">
-                <div class="stat-card purple">
-                    <span>👥</span>
-                    <h2 id="residentCount">0</h2>
-                    <p>Total Residents</p>
-                </div>
-                <div class="stat-card green">
-                    <span>💊</span>
-                    <h2 id="medicineCount">0</h2>
-                    <p>Total Medicines</p>
-                </div>
-                <div class="stat-card orange">
-                    <span>📅</span>
-                    <h2 id="doseCount">0</h2>
-                    <p>Today's Doses</p>
-                </div>
-                <div class="stat-card pink">
-                    <span>⚠️</span>
-                    <h2 id="alertCount">0</h2>
-                    <p>Stock Alerts</p>
-                </div>
-            </div>
-
-            <div class="dashboard-grid">
-                <div class="panel">
-                    <h2>Quick Actions</h2>
-                    <div class="quick-actions">
-                        <button onclick="showSection('residents')">👤<br>Add Resident</button>
-                        <button onclick="showSection('medicines')">💊<br>Add Medicine</button>
-                        <button onclick="showSection('schedule')">📅<br>Set Schedule</button>
-                        <button onclick="showSection('tracking')">✓<br>Record Dose</button>
-                        <button onclick="showSection('stock')">📦<br>Check Stock</button>
-                        <button onclick="showSection('reports')">📊<br>View Reports</button>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <h2>Upcoming Medicines</h2>
-                    <div id="upcomingList">
-                        <p>No scheduled medicines yet.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="dashboard-grid">
-                <div class="panel" id="alerts">
-                    <h2>Alerts & Notifications</h2>
-                    <div id="dashboardAlerts">
-                        <p>No alerts currently.</p>
-                    </div>
-                </div>
-                <div class="panel">
-                    <h2>Medicine Stock Overview</h2>
-                    <canvas id="stockChart"></canvas>
-                </div>
-            </div>
-        </section>
-
-        <section id="residents" class="page-section">
-            <div class="section-heading">
-                <h1>Resident Management</h1>
-                <p>Manage elderly resident information.</p>
-            </div>
-            <div class="panel">
-                <h2>Add New Resident</h2>
-                <form id="residentForm">
-                    <input id="residentName" placeholder="Resident Name" required>
-                    <input id="residentAge" type="number" placeholder="Age" required>
-                    <input id="residentRoom" placeholder="Room Number" required>
-                    <input id="residentCondition" placeholder="Medical Condition">
-                    <button type="submit">Add Resident</button>
-                </form>
-            </div>
-            <div class="panel">
-                <h2>Resident Records</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Name</th><th>Age</th><th>Room</th><th>Condition</th><th>Action</th></tr>
-                        </thead>
-                        <tbody id="residentTable"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <section id="medicines" class="page-section">
-            <div class="section-heading">
-                <h1>Medicine Management</h1>
-                <p>Add and manage available medicines.</p>
-            </div>
-            <div class="panel">
-                <h2>Add New Medicine</h2>
-                <form id="medicineForm">
-                    <input id="medicineName" placeholder="Medicine Name" required>
-                    <input id="medicineQuantity" type="number" placeholder="Quantity" min="0" required>
-                    <input id="medicineExpiry" type="date" required>
-                    <input id="medicineCategory" placeholder="Category">
-                    <button type="submit">Add Medicine</button>
-                </form>
-            </div>
-            <div class="panel">
-                <h2>Medicine Inventory</h2>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr><th>Medicine</th><th>Quantity</th><th>Expiry Date</th><th>Category</th><th>Action</th></tr>
-                        </thead>
-                        <tbody id="medicineTable"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <section id="schedule" class="page-section">
-            <div class="section-heading">
-                <h1>Medicine Schedule</h1>
-                <p>Plan medicines for residents.</p>
-            </div>
-            <div class="panel">
-                <h2>Create Schedule</h2>
-                <form id="scheduleForm">
-                    <select id="scheduleResident" required>
-                        <option value="">Select Resident</option>
-                    </select>
-                    <select id="scheduleMedicine" required>
-                        <option value="">Select Medicine</option>
-                    </select>
-                    <input id="scheduleTime" type="time" required>
-                    <select id="schedulePeriod">
-                        <option>Morning</option>
-                        <option>Afternoon</option>
-                        <option>Night</option>
-                    </select>
-                    <button type="submit">Save Schedule</button>
-                </form>
-            </div>
-            <div class="panel">
-                <h2>Scheduled Medicines</h2>
-                <div id="scheduleList"></div>
-            </div>
-        </section>
-
-        <section id="tracking" class="page-section">
-            <div class="section-heading">
-                <h1>Dose Tracking</h1>
-                <p>Record medicine administration.</p>
-            </div>
-            <div class="panel">
-                <h2>Today's Medicine Records</h2>
-                <div id="trackingList"></div>
-            </div>
-        </section>
-
-        <section id="stock" class="page-section">
-            <div class="section-heading">
-                <h1>Stock Management</h1>
-                <p>Monitor available medicine quantities.</p>
-            </div>
-            <div class="panel">
-                <h2>Inventory Status</h2>
-                <div id="stockList"></div>
-            </div>
-        </section>
-
-        <section id="reports" class="page-section">
-            <div class="section-heading">
-                <h1>Reports & Records</h1>
-                <p>View medicine and resident summaries.</p>
-            </div>
-            <div class="panel">
-                <h2>Management Summary</h2>
-                <div id="reportSummary"></div>
-                <button onclick="window.print()">Print Report</button>
-            </div>
-        </section>
-
-        <footer>
-            <p>♡ Golden Years | Caring Together, Growing Healthier</p>
-        </footer>
-
-    </main>
 </div>
 
 </body>
