@@ -1,412 +1,240 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+// GOLDEN YEARS - MEDICINE MANAGEMENT SYSTEM
+
+let residents = JSON.parse(localStorage.getItem("residents") || "[]");
+let medicines = JSON.parse(localStorage.getItem("medicines") || "[]");
+let schedules = JSON.parse(localStorage.getItem("schedules") || "[]");
+let doses = JSON.parse(localStorage.getItem("doses") || "[]");
+
+function saveData() {
+    localStorage.setItem("residents", JSON.stringify(residents));
+    localStorage.setItem("medicines", JSON.stringify(medicines));
+    localStorage.setItem("schedules", JSON.stringify(schedules));
+    localStorage.setItem("doses", JSON.stringify(doses));
 }
 
-body {
-    font-family: 'Inter', Arial, sans-serif;
-    background: #f7f5ff;
-    color: #252044;
+function safe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+    })[c]);
 }
 
-.app {
-    display: flex;
-    min-height: 100vh;
+function showSection(id) {
+    document.getElementById(id)?.scrollIntoView({
+        behavior: "smooth"
+    });
 }
 
-/* SIDEBAR */
+function updateResidents() {
+    document.getElementById("residentTable").innerHTML =
+        residents.map((r, i) => `
+        <tr>
+            <td>${safe(r.name)}</td>
+            <td>${safe(r.age)}</td>
+            <td>${safe(r.room)}</td>
+            <td>${safe(r.condition)}</td>
+            <td><button onclick="deleteResident(${i})">Delete</button></td>
+        </tr>`).join("");
 
-.sidebar {
-    width: 245px;
-    background: linear-gradient(180deg, #282044, #35265c);
-    color: white;
-    padding: 28px 16px;
-    display: flex;
-    flex-direction: column;
-    position: fixed;
-    height: 100vh;
-    overflow-y: auto;
+    document.getElementById("scheduleResident").innerHTML =
+        '<option value="">Select Resident</option>' +
+        residents.map((r, i) =>
+            `<option value="${i}">${safe(r.name)}</option>`
+        ).join("");
+
+    document.getElementById("residentCount").textContent =
+        residents.length;
 }
 
-.brand {
-    text-align: center;
-    margin-bottom: 40px;
+function deleteResident(i) {
+    residents.splice(i, 1);
+    saveData();
+    refresh();
 }
 
-.brand-icon {
-    font-size: 48px;
-    color: #c5a5ff;
+// ADD RESIDENT
+document.getElementById("residentForm").addEventListener("submit", e => {
+    e.preventDefault();
+
+    residents.push({
+        name: document.getElementById("residentName").value.trim(),
+        age: document.getElementById("residentAge").value,
+        room: document.getElementById("residentRoom").value.trim(),
+        condition: document.getElementById("residentCondition").value.trim()
+    });
+
+    saveData();
+    e.target.reset();
+    refresh();
+    alert("Resident added successfully!");
+});
+
+// MEDICINES
+function updateMedicines() {
+    document.getElementById("medicineTable").innerHTML =
+        medicines.map((m, i) => `
+        <tr>
+            <td>${safe(m.name)}</td>
+            <td>${safe(m.quantity)}</td>
+            <td>${safe(m.expiry)}</td>
+            <td>${safe(m.category)}</td>
+            <td><button onclick="deleteMedicine(${i})">Delete</button></td>
+        </tr>`).join("");
+
+    document.getElementById("scheduleMedicine").innerHTML =
+        '<option value="">Select Medicine</option>' +
+        medicines.map((m, i) =>
+            `<option value="${i}">${safe(m.name)}</option>`
+        ).join("");
+
+    document.getElementById("medicineCount").textContent =
+        medicines.length;
 }
 
-.brand h2 {
-    font-size: 23px;
-    margin: 8px 0;
+function deleteMedicine(i) {
+    medicines.splice(i, 1);
+    saveData();
+    refresh();
 }
 
-.brand p {
-    font-size: 11px;
-    color: #d4c9ed;
-}
+document.getElementById("medicineForm").addEventListener("submit", e => {
+    e.preventDefault();
 
-.sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+    medicines.push({
+        name: document.getElementById("medicineName").value.trim(),
+        quantity: Number(document.getElementById("medicineQuantity").value),
+        expiry: document.getElementById("medicineExpiry").value,
+        category: document.getElementById("medicineCategory").value.trim()
+    });
 
-.nav-link {
-    text-decoration: none;
-    color: #eee9ff;
-    padding: 14px;
-    border-radius: 12px;
-    transition: 0.3s;
-    font-size: 14px;
-}
+    saveData();
+    e.target.reset();
+    refresh();
+    alert("Medicine added successfully!");
+});
 
-.nav-link:hover,
-.nav-link.active {
-    background: #7952c9;
-    color: white;
-}
+// CREATE SCHEDULE
+document.getElementById("scheduleForm").addEventListener("submit", e => {
+    e.preventDefault();
 
-.sidebar-bottom {
-    margin-top: auto;
-    text-align: center;
-    padding-top: 35px;
-    color: #d8c6ff;
-    line-height: 1.8;
-}
+    let ri = Number(document.getElementById("scheduleResident").value);
+    let mi = Number(document.getElementById("scheduleMedicine").value);
 
-/* MAIN CONTENT */
-
-.main-content {
-    margin-left: 245px;
-    width: calc(100% - 245px);
-    padding: 25px 30px;
-}
-
-.topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
-.topbar input {
-    width: 55%;
-    padding: 15px 20px;
-    border: 1px solid #ded4f8;
-    border-radius: 14px;
-    background: white;
-    font-size: 14px;
-    outline: none;
-}
-
-.admin {
-    background: white;
-    padding: 13px 18px;
-    border-radius: 12px;
-    font-weight: 600;
-}
-
-/* WELCOME BANNER */
-
-.welcome {
-    background: linear-gradient(120deg, #ded1ff, #f5e9ff, #fce9f4);
-    padding: 35px;
-    border-radius: 22px;
-    margin-bottom: 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 150px;
-}
-
-.welcome h1 {
-    font-size: 30px;
-    margin-bottom: 12px;
-}
-
-.welcome p {
-    color: #55466e;
-    font-size: 15px;
-}
-
-.welcome-heart {
-    font-size: 65px;
-    color: #9367d5;
-}
-
-/* STATISTICS */
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 25px;
-}
-
-.stat-card {
-    padding: 23px;
-    border-radius: 18px;
-    min-height: 125px;
-    box-shadow: 0 5px 20px rgba(70, 50, 120, 0.05);
-}
-
-.stat-card span {
-    font-size: 28px;
-}
-
-.stat-card h2 {
-    font-size: 29px;
-    margin: 10px 0 4px;
-}
-
-.stat-card p {
-    font-size: 13px;
-}
-
-.purple {
-    background: #e8ddff;
-}
-
-.green {
-    background: #d9f3eb;
-}
-
-.orange {
-    background: #ffeadc;
-}
-
-.pink {
-    background: #ffe0eb;
-}
-
-/* PANELS */
-
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    gap: 18px;
-    margin-bottom: 22px;
-}
-
-.panel {
-    background: white;
-    border: 1px solid #ebe5fa;
-    padding: 23px;
-    border-radius: 18px;
-    margin-bottom: 20px;
-    box-shadow: 0 5px 20px rgba(70, 50, 120, 0.04);
-    min-width: 0;
-}
-
-.panel h2 {
-    font-size: 18px;
-    margin-bottom: 20px;
-}
-
-/* QUICK ACTIONS */
-
-.quick-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-}
-
-.quick-actions button {
-    background: #f1ebff;
-    border: 1px solid #e5d9ff;
-    padding: 20px 8px;
-    border-radius: 13px;
-    color: #513b91;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    line-height: 2;
-    transition: 0.3s;
-}
-
-.quick-actions button:hover {
-    background: #dcd0ff;
-    transform: translateY(-3px);
-}
-
-/* FORMS */
-
-form {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-}
-
-input, select {
-    padding: 13px;
-    border: 1px solid #ddd5ed;
-    border-radius: 9px;
-    background: #fff;
-    font-family: inherit;
-    width: 100%;
-}
-
-input:focus, select:focus {
-    outline: 2px solid #a88ae5;
-    border-color: transparent;
-}
-
-form button,
-.panel > button {
-    background: #7652c6;
-    color: white;
-    padding: 13px 20px;
-    border: none;
-    border-radius: 9px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-form button:hover,
-.panel > button:hover {
-    background: #56389f;
-}
-
-/* TABLES */
-
-.table-wrap {
-    overflow-x: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 500px;
-}
-
-th {
-    background: #f0eaff;
-    color: #493578;
-    text-align: left;
-    padding: 14px;
-    font-size: 13px;
-}
-
-td {
-    padding: 14px;
-    border-bottom: 1px solid #eee9f5;
-    font-size: 13px;
-}
-
-tr:hover td {
-    background: #faf8ff;
-}
-
-/* SCHEDULE AND ALERTS */
-
-#scheduleList > *,
-#trackingList > *,
-#stockList > *,
-#dashboardAlerts > * {
-    background: #f6f1ff;
-    padding: 14px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-}
-
-.page-section {
-    display: block;
-    scroll-margin-top: 20px;
-}
-
-.section-heading {
-    margin: 20px 0;
-}
-
-.section-heading h1 {
-    font-size: 27px;
-    margin-bottom: 8px;
-}
-
-.section-heading p {
-    color: #777087;
-    font-size: 14px;
-}
-
-/* FOOTER */
-
-footer {
-    text-align: center;
-    color: #8878a9;
-    padding: 25px;
-    font-size: 13px;
-}
-
-/* MOBILE RESPONSIVE */
-
-@media (max-width: 1000px) {
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
+    if (!residents[ri] || !medicines[mi]) {
+        alert("Please select a valid resident and medicine.");
+        return;
     }
 
-    .dashboard-grid {
-        grid-template-columns: 1fr;
-    }
+    schedules.push({
+        resident: residents[ri].name,
+        medicine: medicines[mi].name,
+        time: document.getElementById("scheduleTime").value,
+        period: document.getElementById("schedulePeriod").value
+    });
+
+    saveData();
+    e.target.reset();
+    refresh();
+    alert("Schedule saved successfully!");
+});
+
+// DISPLAY SCHEDULE
+function updateSchedules() {
+    document.getElementById("scheduleList").innerHTML =
+        schedules.map((s, i) => `
+        <p>${safe(s.resident)} - ${safe(s.medicine)}
+        - ${safe(s.time)} (${safe(s.period)})
+        <button onclick="deleteSchedule(${i})">Delete</button></p>`
+        ).join("") || "No schedules yet.";
+
+    document.getElementById("upcomingList").innerHTML =
+        schedules.map(s =>
+            `<p>${safe(s.resident)} - ${safe(s.medicine)}
+            at ${safe(s.time)}</p>`
+        ).join("") || "No scheduled medicines yet.";
+
+    document.getElementById("doseCount").textContent =
+        schedules.length;
 }
 
-@media (max-width: 650px) {
-    .sidebar {
-        width: 75px;
-        padding: 20px 8px;
-    }
-
-    .brand h2,
-    .brand p,
-    .sidebar-bottom {
-        display: none;
-    }
-
-    .nav-link {
-        font-size: 0;
-        text-align: center;
-        padding: 14px 5px;
-    }
-
-    .main-content {
-        margin-left: 75px;
-        width: calc(100% - 75px);
-        padding: 15px;
-    }
-
-    .welcome {
-        padding: 22px;
-    }
-
-    .welcome h1 {
-        font-size: 22px;
-    }
-
-    .welcome-heart {
-        font-size: 35px;
-    }
-
-    .stats {
-        gap: 10px;
-    }
-
-    .stat-card {
-        padding: 15px;
-    }
-
-    form {
-        grid-template-columns: 1fr;
-    }
-
-    .topbar input {
-        width: 70%;
-    }
-
-    .quick-actions {
-        grid-template-columns: repeat(2, 1fr);
-    }
+function deleteSchedule(i) {
+    schedules.splice(i, 1);
+    saveData();
+    refresh();
 }
+
+// DOSE TRACKING
+function updateDoses() {
+    document.getElementById("trackingList").innerHTML =
+        schedules.map((s, i) => `
+        <p>${safe(s.resident)} - ${safe(s.medicine)}
+        (${safe(s.time)})
+        <button onclick="recordDose(${i})">Mark Given</button></p>`
+        ).join("") || "No doses scheduled.";
+}
+
+function recordDose(i) {
+    let s = schedules[i];
+    if (!s) return;
+
+    doses.push({
+        resident: s.resident,
+        medicine: s.medicine,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData();
+    updateDoses();
+    alert("Dose recorded successfully!");
+}
+
+// STOCK MANAGEMENT AND ALERTS
+function updateStock() {
+    document.getElementById("stockList").innerHTML =
+        medicines.map(m =>
+            `<p>${safe(m.name)} - ${m.quantity} available</p>`
+        ).join("") || "No stock available.";
+
+    let alerts = medicines.filter(m => m.quantity <= 10);
+
+    document.getElementById("dashboardAlerts").innerHTML =
+        alerts.map(m =>
+            `<p>Low stock: ${safe(m.name)} (${m.quantity})</p>`
+        ).join("") || "No alerts currently.";
+
+    document.getElementById("alertCount").textContent =
+        alerts.length;
+}
+
+// REPORTS
+function updateReports() {
+    document.getElementById("reportSummary").innerHTML = `
+        <p>Total Residents: ${residents.length}</p>
+        <p>Total Medicines: ${medicines.length}</p>
+        <p>Total Schedules: ${schedules.length}</p>
+        <p>Doses Recorded: ${doses.length}</p>
+    `;
+}
+
+// DASHBOARD AND REFRESH
+function refresh() {
+    updateResidents();
+    updateMedicines();
+    updateSchedules();
+    updateDoses();
+    updateStock();
+    updateReports();
+}
+
+document.getElementById("globalSearch").addEventListener("input", e => {
+    let q = e.target.value.toLowerCase();
+
+    document.querySelectorAll("#residentTable tr, #medicineTable tr")
+        .forEach(row => {
+            row.style.display =
+                row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+});
+
+// START APPLICATION
+refresh();
